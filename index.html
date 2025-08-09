@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analisa Insta — Estatísticas & Plano de Conteúdo</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #121821;
+      --muted: #8aa0b2;
+      --text: #e9f0f7;
+      --brand: #5dd0ff;
+      --brand-2: #77ffa1;
+      --danger: #ff6b6b;
+      --ok: #6bff95;
+      --card: #0f141b;
+      --border: #223040;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text); background: radial-gradient(1200px 800px at 10% -10%, #122033, #0b0f14);
+    }
+    header {
+      position: sticky; top: 0; backdrop-filter: blur(8px);
+      background: linear-gradient(180deg, rgba(11,15,20,0.9), rgba(11,15,20,0.6));
+      border-bottom: 1px solid var(--border); z-index: 10;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 18px 16px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 0 20px rgba(93, 208, 255, 0.35); }
+    h1 { margin:0; font-size: 1.25rem; letter-spacing: .3px; }
+
+    main { padding: 16px; }
+    .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+    @media (max-width: 940px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0));
+      border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; color: #d9e7f5; }
+    label { display:block; font-size: .9rem; color: var(--muted); margin-bottom: 6px; }
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%; padding: 12px 12px; border-radius: 12px; border:1px solid var(--border);
+      background: var(--panel); color: var(--text); outline: none; transition: border .2s, box-shadow .2s;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    input:focus, textarea:focus, select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(93,208,255,0.15); }
+
+    .row { display:flex; gap:10px; }
+    .row > div { flex:1; }
+
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;
+      padding: 10px 14px; border-radius: 12px; border:1px solid var(--border); background: #16202b; color: var(--text);
+      transition: transform .05s ease, background .2s;
+    }
+    .btn.primary { background: linear-gradient(135deg, var(--brand), #3aa7ff); color: #002033; font-weight: 700; border: none; }
+    .btn.ghost { background: transparent; }
+    .btn:hover { filter: brightness(1.05); }
+    .btn:active { transform: translateY(1px); }
+    .btn.small { padding: 8px 10px; border-radius: 10px; font-size: .9rem; }
+
+    .kpis { display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; }
+    @media (max-width: 520px) { .kpis { grid-template-columns: 1fr; } }
+    .kpi { background: var(--card); border:1px solid var(--border); border-radius: 14px; padding:14px; }
+    .kpi .label { color: var(--muted); font-size:.8rem; }
+    .kpi .value { font-size: 1.25rem; font-weight: 800; margin-top: 6px; }
+
+    .pillars { display:flex; flex-wrap: wrap; gap:8px; margin-top: 8px; }
+    .pill { padding:6px 10px; border-radius: 999px; border:1px solid var(--border); background: #0e1520; font-size:.85rem; color:#cde2f5; }
+
+    .calendar { display:grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .slot { background: var(--card); border:1px solid var(--border); border-radius: 12px; padding:10px; min-height:110px; display:flex; flex-direction:column; gap:6px; }
+    .slot h4 { margin:0; font-size:.9rem; color:#bcd3ea; }
+    .slot .type { font-size:.75rem; color: var(--muted); }
+    .slot textarea { min-height: 60px; font-size: .85rem; }
+
+    .footer { margin-top: 18px; display:flex; flex-wrap: wrap; gap:10px; align-items:center; }
+    .muted { color: var(--muted); font-size: .9rem; }
+    .chip { display:inline-flex; align-items:center; gap:6px; background:#0e1622; border:1px solid var(--border); padding:6px 10px; border-radius: 999px; font-size:.85rem; color:#cfe3f7; }
+    .copy { background:#0e1622; border:1px dashed var(--border); padding:10px; border-radius: 10px; word-break: break-all; }
+    .hr { height:1px; background: linear-gradient(90deg, transparent, #2a3a4f, transparent); margin: 14px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap brand">
+      <div class="logo" aria-hidden="true"></div>
+      <h1>Analisa Insta — Estatísticas & Plano de Conteúdo</h1>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="grid">
+      <div class="card">
+        <h2>1) Perfil</h2>
+        <label for="profileUrl">Link do perfil no Instagram</label>
+        <input type="text" id="profileUrl" placeholder="https://www.instagram.com/nome_do_perfil/" />
+        <div class="row" style="margin-top:10px;">
+          <button class="btn primary" id="btnAnalyze">Analisar</button>
+          <button class="btn ghost" id="btnDemo">Preencher com exemplo</button>
+        </div>
+        <div class="hr"></div>
+        <div class="row">
+          <div>
+            <label for="niche">Nichos (separe por vírgula)</label>
+            <input type="text" id="niche" placeholder="ex.: investimentos, educação financeira, negócios" />
+          </div>
+          <div>
+            <label for="tone">Tom de conteúdo</label>
+            <select id="tone">
+              <option value="educativo">Educativo</option>
+              <option value="autoridade">Autoridade</option>
+              <option value="inspiracional">Inspiracional</option>
+              <option value="entretenimento">Entretenimento</option>
+              <option value="vendas">Vendas Diretas</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <div>
+            <label for="followers">Seguidores</label>
+            <input type="number" id="followers" placeholder="ex.: 12000" />
+          </div>
+          <div>
+            <label for="following">Seguindo</label>
+            <input type="number" id="following" placeholder="ex.: 890" />
+          </div>
+          <div>
+            <label for="posts">Posts</label>
+            <input type="number" id="posts" placeholder="ex.: 245" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <div>
+            <label for="avgLikes">Média de likes (últimos 12)</label>
+            <input type="number" id="avgLikes" placeholder="ex.: 180" />
+          </div>
+          <div>
+            <label for="avgComments">Média de comentários (últimos 12)</label>
+            <input type="number" id="avgComments" placeholder="ex.: 22" />
+          </div>
+          <div>
+            <label for="postingFreq">Frequência (posts/semana)</label>
+            <input type="number" id="postingFreq" placeholder="ex.: 4" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label for="goals">Objetivos</label>
+          <textarea id="goals" placeholder="ex.: gerar leads para mentoria, aumentar alcance no RJ, vender curso online"></textarea>
+        </div>
+        <div class="hr"></div>
+        <div class="row">
+          <button class="btn" id="btnSuggest">Sugerir nicho, frequência e horários</button>
+          <button class="btn" id="btnPlan">Gerar plano de conteúdo</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2) Estatísticas estimadas</h2>
+        <div class="kpis">
+          <div class="kpi"><div class="label">Engajamento (%)</div><div class="value" id="kpiEng">—</div></div>
+          <div class="kpi"><div class="label">Frequência ideal (semana)</div><div class="value" id="kpiFreq">—</div></div>
+          <div class="kpi"><div class="label">Melhores horários (BRT)</div><div class="value" id="kpiTimes">—</div></div>
+        </div>
+        <div class="pillars" id="pillars"></div>
+        <p class="muted" style="margin-top:10px;">Dica: preencha likes/comentários/seguidores para calcular engajamento. Caso não saiba, use a média do nicho (1%–7% conforme tamanho).</p>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:16px;">
+      <h2>3) Plano de conteúdo — 14 dias</h2>
+      <div class="calendar" id="calendar"></div>
+      <div class="footer">
+        <button class="btn" id="btnShuffle">Refazer ideias</button>
+        <button class="btn primary" id="btnShare">Gerar link de compartilhamento</button>
+        <span class="muted" id="shareStatus"></span>
+      </div>
+      <div id="shareBox" style="display:none; margin-top:10px;">
+        <div class="copy" id="shareLink"></div>
+        <div style="margin-top:8px; display:flex; gap:8px;">
+          <button class="btn small" id="btnCopy">Copiar</button>
+          <button class="btn small" id="btnOpen">Abrir</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:16px;">
+      <h2>Como funciona (offline, sem API)</h2>
+      <ul>
+        <li>Este app <strong>não se conecta</strong> ao Instagram (CORS/API). Você pode <em>estimar</em> ou preencher métricas.</li>
+        <li>O plano é gerado com base no nicho, objetivos e frequência, usando modelos de conteúdo e CTAs.</li>
+        <li>O link de compartilhamento codifica todos os dados na própria URL (hash). Qualquer pessoa com o link vê o plano igual.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    // ===== Utilidades =====
+    const $ = (s) => document.querySelector(s);
+    const state = {
+      profileUrl: "",
+      niche: "",
+      tone: "educativo",
+      followers: 0,
+      following: 0,
+      posts: 0,
+      avgLikes: 0,
+      avgComments: 0,
+      postingFreq: 4,
+      goals: "",
+      bestTimes: ["09:00", "12:30", "19:30"],
+      pillars: [],
+      plan: []
+    };
+
+    function extractUsername(url) {
+      try {
+        const u = new URL(url);
+        const parts = u.pathname.split("/").filter(Boolean);
+        return parts[0] || "";
+      } catch(e) { return ""; }
+    }
+
+    function seedFrom(str) { // simple deterministic seed
+      let h = 2166136261 >>> 0; // FNV-1a
+      for (let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h>>>0) / 2**32;
+    }
+    function rngFactory(seed) {
+      let t = Math.floor(seed * 1e9) || 123456789;
+      return () => { // xorshift32
+        t ^= t << 13; t ^= t >>> 17; t ^= t << 5; return ((t>>>0) / 2**32);
+      }
+    }
+
+    function formatPct(x){ return (Math.round(x*100)/100).toFixed(2); }
+
+    // ===== SUGESTÕES =====
+    const defaultPillars = [
+      "Educação/Didática",
+      "Autoridade/Prova Social",
+      "Bastidores/Documentação",
+      "Oferta/Produto",
+      "Comunidade/Interação"
+    ];
+
+    const contentTypes = [
+      { type: "Reels", weight: 3 },
+      { type: "Carrossel", weight: 2 },
+      { type: "Single Post", weight: 1 },
+      { type: "Stories", weight: 3 },
+      { type: "Live", weight: 1 }
+    ];
+
+    const hookTemplates = [
+      "Ninguém te conta isso sobre {niche}…",
+      "3 erros que te impedem de avançar em {niche}",
+      "O atalho prático para {objetivo}",
+      "Teste rápido: em qual nível você está em {niche}?",
+      "O mito que está travando seu {objetivo}",
+      "Copie este framework para {objetivo}"
+    ];
+
+    const ctaTemplates = [
+      "Salve para aplicar depois",
+      "Envie para um amigo que precisa disso",
+      "Comente \"QUERO\" e eu te envio o material",
+      "Clique no link da bio para o próximo passo",
+      "Responda com sua dúvida sobre o tema"
+    ];
+
+    const hashtagTemplates = {
+      generico: ["#instagramtips", "#marketingdigital", "#conteudodigital", "#negócios", "#empreendedorismo"],
+      investimentos: ["#investimentos", "#educacaofinanceira", "#bolsadevalores", "#rendaextra", "#finanças"],
+      fitness: ["#fitness", "#treino", "#saude", "#bemestar", "#habitos"],
+      moda: ["#moda", "#estilo", "#tendencias", "#ootd", "#fashion"],
+      gastronomia: ["#gastronomia", "#receitas", "#comida", "#chef", "#culinaria"]
+    };
+
+    function guessNicheFromUsername(username){
+      const map = [
+        [/invest|finan|trader|xp|jfa/i, "investimentos"],
+        [/fit|gym|saude/i, "fitness"],
+        [/moda|style|fashion/i, "moda"],
+        [/food|chef|cook|gastr/i, "gastronomia"]
+      ];
+      const hits = map.filter(([re])=>re.test(username)).map(([,n])=>n);
+      return hits.length ? Array.from(new Set(hits)).join(", ") : "negócios, conteúdo";
+    }
+
+    function suggestTimesByFollowers(followers){
+      // Horários base (BRT) — genéricos
+      const base = [[8,30],[12,30],[19,30]];
+      if (!followers) return base.map(([h,m]) => `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`);
+      if (followers < 5000) return [[8,0],[19,0],[21,0]].map(t=>t.map(n=>String(n).padStart(2,'0')).join(":"));
+      if (followers < 50000) return [[9,0],[12,30],[19,30]].map(t=>t.map(n=>String(n).padStart(2,'0')).join(":"));
+      return [[10,0],[13,0],[20,0]].map(t=>t.map(n=>String(n).padStart(2,'0')).join(":"));
+    }
+
+    function computeEngagement(avgLikes, avgComments, followers){
+      if (!followers) return 0;
+      const interactions = (Number(avgLikes)||0) + (Number(avgComments)||0);
+      return (interactions / followers) * 100; // % por post
+    }
+
+    function ensurePillars(nicheStr){
+      const extra = [];
+      if (/invest/i.test(nicheStr)) extra.push("Análise/Estudo de Caso");
+      if (/moda/i.test(nicheStr)) extra.push("Referências/Trends");
+      if (/gastr/i.test(nicheStr)) extra.push("Receitas/Passo a Passo");
+      return Array.from(new Set([...defaultPillars, ...extra]));
+    }
+
+    function pickHashtags(nicheStr){
+      const n = (nicheStr||"").toLowerCase();
+      if (n.includes("invest")) return hashtagTemplates.investimentos;
+      if (n.includes("fit")) return hashtagTemplates.fitness;
+      if (n.includes("moda")) return hashtagTemplates.moda;
+      if (n.includes("gastr")) return hashtagTemplates.gastronomia;
+      return hashtagTemplates.generico;
+    }
+
+    function weightedPick(rng, arr){
+      const total = arr.reduce((s,a)=>s+(a.weight||1),0);
+      let x = rng()*total;
+      for (const a of arr){ x -= (a.weight||1); if (x<=0) return a; }
+      return arr[arr.length-1];
+    }
+
+    function buildPlan(seedStr, days=14){
+      const rng = rngFactory(seedFrom(seedStr));
+      const pillars = state.pillars.length ? state.pillars : ensurePillars(state.niche);
+      const times = state.bestTimes.length ? state.bestTimes : suggestTimesByFollowers(state.followers);
+      const tags = pickHashtags(state.niche);
+      const out = [];
+      for (let i=0;i<days;i++){
+        const day = new Date(); day.setDate(day.getDate()+i);
+        const weekday = day.toLocaleDateString('pt-BR', { weekday: 'short'});
+        const dateStr = day.toLocaleDateString('pt-BR');
+        const ct = weightedPick(rng, contentTypes).type;
+        const pillar = pillars[Math.floor(rng()*pillars.length)];
+        const hook = hookTemplates[Math.floor(rng()*hookTemplates.length)]
+          .replaceAll('{niche}', (state.niche||'seu nicho'))
+          .replaceAll('{objetivo}', (state.goals||'seu objetivo principal'));
+        const cta = ctaTemplates[Math.floor(rng()*ctaTemplates.length)];
+        const time = times[Math.floor(rng()*times.length)];
+        out.push({ date: dateStr, weekday, time, type: ct, pillar, idea: hook, cta, hashtags: tags.join(' ') });
+      }
+      return out;
+    }
+
+    function renderKPIs(){
+      const eng = computeEngagement(state.avgLikes, state.avgComments, state.followers);
+      $('#kpiEng').textContent = eng ? formatPct(eng) : '—';
+      $('#kpiFreq').textContent = state.postingFreq ? `${state.postingFreq}` : '—';
+      $('#kpiTimes').textContent = (state.bestTimes||[]).join(', ');
+
+      const p = state.pillars.length ? state.pillars : ensurePillars(state.niche);
+      const box = $('#pillars'); box.innerHTML = '';
+      p.forEach(t=>{ const s=document.createElement('span'); s.className='pill'; s.textContent=t; box.appendChild(s); });
+    }
+
+    function renderCalendar(){
+      const cal = $('#calendar'); cal.innerHTML = '';
+      state.plan.forEach((d,idx)=>{
+        const el = document.createElement('div'); el.className='slot';
+        el.innerHTML = `<h4>${d.weekday.toUpperCase()} • ${d.date} • ${d.time}</h4>
+          <div class="type">${d.type} • ${d.pillar}</div>
+          <textarea data-idx="${idx}" placeholder="Ideia/roteiro">${d.idea}</textarea>
+          <div class="muted">CTA: ${d.cta}</div>
+          <div class="muted">${d.hashtags}</div>`;
+        cal.appendChild(el);
+      });
+      // keep textarea edits in state
+      cal.querySelectorAll('textarea').forEach(t=>{
+        t.addEventListener('input', (e)=>{
+          const i = Number(e.target.dataset.idx); state.plan[i].idea = e.target.value;
+        });
+      });
+    }
+
+    function readFormIntoState(){
+      state.profileUrl = $('#profileUrl').value.trim();
+      state.niche = $('#niche').value.trim();
+      state.tone = $('#tone').value;
+      state.followers = Number($('#followers').value)||0;
+      state.following = Number($('#following').value)||0;
+      state.posts = Number($('#posts').value)||0;
+      state.avgLikes = Number($('#avgLikes').value)||0;
+      state.avgComments = Number($('#avgComments').value)||0;
+      state.postingFreq = Number($('#postingFreq').value)||0;
+      state.goals = $('#goals').value.trim();
+    }
+
+    function writeStateToForm(){
+      $('#profileUrl').value = state.profileUrl||'';
+      $('#niche').value = state.niche||'';
+      $('#tone').value = state.tone||'educativo';
+      $('#followers').value = state.followers||'';
+      $('#following').value = state.following||'';
+      $('#posts').value = state.posts||'';
+      $('#avgLikes').value = state.avgLikes||'';
+      $('#avgComments').value = state.avgComments||'';
+      $('#postingFreq').value = state.postingFreq||'';
+      $('#goals').value = state.goals||'';
+    }
+
+    function suggestFromInputs(){
+      const username = extractUsername(state.profileUrl);
+      if (!state.niche) state.niche = guessNicheFromUsername(username);
+      if (!state.postingFreq) state.postingFreq = 4;
+      state.bestTimes = suggestTimesByFollowers(state.followers);
+      state.pillars = ensurePillars(state.niche);
+    }
+
+    // ===== Compartilhar via URL hash =====
+    function encodeShare(obj){
+      const json = JSON.stringify(obj);
+      const b64 = btoa(unescape(encodeURIComponent(json)));
+      return `#d=${b64}`;
+    }
+    function decodeShare(hash){
+      try{
+        const m = /#d=([^&]+)/.exec(hash);
+        if (!m) return null;
+        const json = decodeURIComponent(escape(atob(m[1])));
+        return JSON.parse(json);
+      }catch(e){ return null; }
+    }
+
+    function updateShareBox(){
+      const link = location.origin + location.pathname + encodeShare(state);
+      $('#shareLink').textContent = link;
+      $('#shareBox').style.display = 'block';
+    }
+
+    // ===== Eventos =====
+    $('#btnAnalyze').addEventListener('click', ()=>{
+      readFormIntoState();
+      const u = extractUsername(state.profileUrl);
+      if (!u) { alert('Cole um link válido do Instagram.'); return; }
+      suggestFromInputs();
+      state.plan = buildPlan(u + '|' + state.niche + '|' + state.tone);
+      renderKPIs(); renderCalendar();
+    });
+
+    $('#btnSuggest').addEventListener('click', ()=>{
+      readFormIntoState();
+      suggestFromInputs();
+      writeStateToForm();
+      renderKPIs();
+    });
+
+    $('#btnPlan').addEventListener('click', ()=>{
+      readFormIntoState();
+      const seed = (state.profileUrl||'') + '|' + (state.niche||'') + '|' + (state.tone||'');
+      state.plan = buildPlan(seed);
+      renderKPIs(); renderCalendar();
+    });
+
+    $('#btnShuffle').addEventListener('click', ()=>{
+      readFormIntoState();
+      const seed = (state.profileUrl||'') + '|' + (state.niche||'') + '|' + (state.tone||'') + '|' + (Math.random());
+      state.plan = buildPlan(seed);
+      renderCalendar();
+    });
+
+    $('#btnShare').addEventListener('click', ()=>{
+      readFormIntoState();
+      if (!state.plan.length) { $('#shareStatus').textContent = 'Gere um plano antes do link.'; return; }
+      updateShareBox();
+      $('#shareStatus').textContent = 'Link criado!';
+    });
+
+    $('#btnCopy').addEventListener('click', async ()=>{
+      const t = $('#shareLink').textContent; await navigator.clipboard.writeText(t);
+      $('#shareStatus').textContent = 'Copiado para a área de transferência.';
+    });
+
+    $('#btnOpen').addEventListener('click', ()=>{ window.open($('#shareLink').textContent, '_blank'); });
+
+    $('#btnDemo').addEventListener('click', ()=>{
+      Object.assign(state, {
+        profileUrl: 'https://www.instagram.com/filipebatista_fsb/',
+        niche: 'investimentos, educação financeira, negócios',
+        tone: 'educativo',
+        followers: 12500,
+        following: 980,
+        posts: 312,
+        avgLikes: 210,
+        avgComments: 24,
+        postingFreq: 5,
+        goals: 'gerar leads qualificados para a JFA e vender curso de Investidor 360',
+      });
+      state.bestTimes = suggestTimesByFollowers(state.followers);
+      state.pillars = ensurePillars(state.niche);
+      writeStateToForm(); renderKPIs();
+    });
+
+    // Carregar de link compartilhado
+    (function initFromHash(){
+      const data = decodeShare(location.hash);
+      if (data){
+        Object.assign(state, data);
+        writeStateToForm(); renderKPIs();
+        if (state.plan && state.plan.length) renderCalendar();
+        $('#shareBox').style.display = 'block';
+        $('#shareLink').textContent = location.href;
+        $('#shareStatus').textContent = 'Plano carregado via link.';
+      }
+    })();
+  </script>
+</body>
+</html>
